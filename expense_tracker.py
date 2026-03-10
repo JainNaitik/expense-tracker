@@ -129,79 +129,110 @@ class LoginWindow:
     def __init__(self, root, on_success):
         self.root = root
         self.on_success = on_success
-        self.root.title("Login - Smart Expense Tracker")
-        # make login window resizable and larger by default
+        self.root.title("Welcome - Smart Expense Tracker")
         self.root.geometry("900x600")
         self.root.minsize(700, 450)
         self.root.rowconfigure(0, weight=1)
         self.root.columnconfigure(0, weight=1)
 
-        # apply same theme background as main app
+        # Main background frame
+        main_frame = ttk.Frame(root, style="Main.TFrame" if not TB_AVAILABLE else "")
+        main_frame.grid(row=0, column=0, sticky="nsew")
+        main_frame.rowconfigure(0, weight=1)
+        main_frame.columnconfigure(0, weight=1)
+
+        # Style configuration
         if not TB_AVAILABLE:
             try:
                 s = ttk.Style()
                 s.theme_use('clam')
-                s.configure("Login.TFrame", background="#f2fbff")
-                s.configure("Login.TLabel", background="#f2fbff", foreground="#0b2545")
-                s.configure("Login.Title.TLabel", background="#f2fbff", foreground="#0b2545", font=("Helvetica", 18, "bold"))
-                s.configure("Login.TButton", foreground="#ffffff", background="#ff6b6b", padding=8)
-                s.map("Login.TButton", background=[("active", "#ff4c4c")])
+                s.configure("Main.TFrame", background="#e0f2fe")
+                s.configure("Card.TFrame", background="#ffffff")
+                s.configure("Login.TLabel", background="#ffffff", foreground="#0f172a", font=("Segoe UI", 11))
+                s.configure("Login.Title.TLabel", background="#ffffff", foreground="#0f172a", font=("Segoe UI", 26, "bold"))
+                s.configure("Login.Subtitle.TLabel", background="#ffffff", foreground="#64748b", font=("Segoe UI", 11))
+                s.configure("Login.TButton", foreground="#ffffff", background="#0ea5e9", padding=10, font=("Segoe UI", 11, "bold"))
+                s.map("Login.TButton", background=[("active", "#0284c7")])
+                s.configure("Link.TButton", foreground="#0ea5e9", background="#ffffff", font=("Segoe UI", 10, "underline"), borderwidth=0, padding=0)
+                s.map("Link.TButton", foreground=[("active", "#0284c7")])
+                card_style = "Card.TFrame"
             except Exception:
-                pass
+                card_style = ""
+        else:
+            card_style = ""
 
-        frame = ttk.Frame(root, padding=30, style="Login.TFrame")
-        frame.pack(expand=True, fill="both")
-
-        frame.columnconfigure(0, weight=1)
-        frame.columnconfigure(1, weight=1)
+        # Center card
+        card = ttk.Frame(main_frame, padding=(40, 50), style=card_style)
+        card.grid(row=0, column=0)
 
         header = ttk.Label(
-            frame,
+            card,
             text="Smart Expense Tracker",
-            style="Login.Title.TLabel",
+            style="Login.Title.TLabel" if not TB_AVAILABLE else "primary.TLabel",
+            font=("Segoe UI", 26, "bold") if TB_AVAILABLE else None,
             anchor="center"
         )
-        header.grid(row=0, column=0, columnspan=2, pady=(0, 20))
+        header.grid(row=0, column=0, columnspan=2, pady=(0, 5))
 
-        ttk.Label(frame, text="Username", style="Login.TLabel").grid(row=1, column=0, sticky="e", pady=6, padx=5)
+        subtitle = ttk.Label(
+            card,
+            text="Sign in to manage your finances seamlessly",
+            style="Login.Subtitle.TLabel" if not TB_AVAILABLE else "secondary.TLabel",
+            font=("Segoe UI", 11) if TB_AVAILABLE else None,
+            anchor="center"
+        )
+        subtitle.grid(row=1, column=0, columnspan=2, pady=(0, 35))
+
+        # Username
+        ttk.Label(card, text="Username", style="Login.TLabel" if not TB_AVAILABLE else "", font=("Segoe UI", 10, "bold") if TB_AVAILABLE else None).grid(row=2, column=0, sticky="w", pady=(0, 5), columnspan=2)
         self.username_var = tk.StringVar()
-        ttk.Entry(frame, textvariable=self.username_var, width=28).grid(row=1, column=1, pady=6)
+        user_entry = ttk.Entry(card, textvariable=self.username_var, width=35, font=("Segoe UI", 11))
+        user_entry.grid(row=3, column=0, columnspan=2, pady=(0, 20), ipady=4)
 
-        ttk.Label(frame, text="Password", style="Login.TLabel").grid(row=2, column=0, sticky="e", pady=6, padx=5)
+        # Password
+        ttk.Label(card, text="Password", style="Login.TLabel" if not TB_AVAILABLE else "", font=("Segoe UI", 10, "bold") if TB_AVAILABLE else None).grid(row=4, column=0, sticky="w", pady=(0, 5), columnspan=2)
         self.password_var = tk.StringVar()
-        ttk.Entry(frame, textvariable=self.password_var, show="*", width=28).grid(row=2, column=1, pady=6)
+        pass_entry = ttk.Entry(card, textvariable=self.password_var, show="*", width=35, font=("Segoe UI", 11))
+        pass_entry.grid(row=5, column=0, columnspan=2, pady=(0, 30), ipady=4)
 
-        btn_frame = ttk.Frame(frame)
-        btn_frame.grid(row=3, column=0, columnspan=2, pady=(15, 5))
-
+        # Login button
         ttk.Button(
-        btn_frame, text="Login",
+            card, text="Login",
             command=self.login,
-            style="Login.TButton",
-            width=12
-        ).grid(row=0, column=0, padx=6)
-        ttk.Button(
-        btn_frame, text="Create Account",
-            command=self.create_account,
-             style="Login.TButton",
-             width=14
-        ).grid(row=0, column=1, padx=6)
+            style="Login.TButton" if not TB_AVAILABLE else "primary.TButton",
+            width=33
+        ).grid(row=6, column=0, columnspan=2, pady=(0, 20), ipady=3)
+
+        # Links for register and forgot password
+        links_frame = ttk.Frame(card, style=card_style)
+        links_frame.grid(row=7, column=0, columnspan=2, sticky="ew")
+        links_frame.columnconfigure(0, weight=1)
+        links_frame.columnconfigure(1, weight=1)
 
         ttk.Button(
-         btn_frame, text="Forgot Password",
+            links_frame, text="Create Account",
+            command=self.create_account,
+            style="Link.TButton" if not TB_AVAILABLE else "link.TButton",
+            cursor="hand2"
+        ).grid(row=0, column=0, sticky="w")
+
+        ttk.Button(
+            links_frame, text="Forgot Password?",
             command=self.forgot_password,
-            style="Login.TButton",
-            width=14
-        ).grid(row=0, column=2, padx=6)
+            style="Link.TButton" if not TB_AVAILABLE else "link.TButton",
+            cursor="hand2"
+        ).grid(row=0, column=1, sticky="e")
         
+        # Status message
         self.status = tk.StringVar()
         ttk.Label(
-            frame,
+            card,
             textvariable=self.status,
-            style="Login.TLabel",
-            foreground="#d62828",
+            style="Login.TLabel" if not TB_AVAILABLE else "danger.TLabel",
+            foreground="#ef4444" if not TB_AVAILABLE else None,
+            font=("Segoe UI", 10),
             anchor="center"
-        ).grid(row=4, column=0, columnspan=2, pady=8)
+        ).grid(row=8, column=0, columnspan=2, pady=(20, 0))
 
     def login(self):
         username = self.username_var.get().strip()
@@ -222,15 +253,18 @@ class LoginWindow:
     def create_account(self):
         win = tk.Toplevel(self.root)
         win.title("Create Account")
-        win.geometry("300x200")
+        win.geometry("350x300")
+        win.configure(background="#ffffff" if not TB_AVAILABLE else "")
 
-        ttk.Label(win, text="New Username:", style="Login.TLabel").pack(pady=5)
+        ttk.Label(win, text="Create New Account", font=("Segoe UI", 16, "bold"), background="#ffffff" if not TB_AVAILABLE else "").pack(pady=(20, 15))
+
+        ttk.Label(win, text="New Username:", style="Login.TLabel" if not TB_AVAILABLE else "").pack(pady=(0, 5), anchor="w", padx=40)
         u_var = tk.StringVar()
-        ttk.Entry(win, textvariable=u_var).pack()
+        ttk.Entry(win, textvariable=u_var, width=30, font=("Segoe UI", 11)).pack(pady=(0, 10), ipady=3)
 
-        ttk.Label(win, text="New Password:", style="Login.TLabel").pack(pady=5)
+        ttk.Label(win, text="New Password:", style="Login.TLabel" if not TB_AVAILABLE else "").pack(pady=(0, 5), anchor="w", padx=40)
         p_var = tk.StringVar()
-        ttk.Entry(win, textvariable=p_var, show="*").pack()
+        ttk.Entry(win, textvariable=p_var, show="*", width=30, font=("Segoe UI", 11)).pack(pady=(0, 20), ipady=3)
 
         def save():
             username = u_var.get().strip()
@@ -249,20 +283,23 @@ class LoginWindow:
             messagebox.showinfo("Success", "Account created successfully")
             win.destroy()
 
-        ttk.Button(win, text="Create Account", command=save, style="Login.TButton").pack(pady=10)
+        ttk.Button(win, text="Create Account", command=save, style="Login.TButton" if not TB_AVAILABLE else "primary.TButton").pack(ipady=3)
 
     def forgot_password(self):
         win = tk.Toplevel(self.root)
         win.title("Reset Password")
-        win.geometry("300x180")
+        win.geometry("350x300")
+        win.configure(background="#ffffff" if not TB_AVAILABLE else "")
 
-        ttk.Label(win, text="Username:", style="Login.TLabel").pack(pady=5)
+        ttk.Label(win, text="Reset Password", font=("Segoe UI", 16, "bold"), background="#ffffff" if not TB_AVAILABLE else "").pack(pady=(20, 15))
+
+        ttk.Label(win, text="Username:", style="Login.TLabel" if not TB_AVAILABLE else "").pack(pady=(0, 5), anchor="w", padx=40)
         u_var = tk.StringVar()
-        ttk.Entry(win, textvariable=u_var).pack()
+        ttk.Entry(win, textvariable=u_var, width=30, font=("Segoe UI", 11)).pack(pady=(0, 10), ipady=3)
 
-        ttk.Label(win, text="New Password:", style="Login.TLabel").pack(pady=5)
+        ttk.Label(win, text="New Password:", style="Login.TLabel" if not TB_AVAILABLE else "").pack(pady=(0, 5), anchor="w", padx=40)
         p_var = tk.StringVar()
-        ttk.Entry(win, textvariable=p_var, show="*").pack()
+        ttk.Entry(win, textvariable=p_var, show="*", width=30, font=("Segoe UI", 11)).pack(pady=(0, 20), ipady=3)
 
         def reset():
             username = u_var.get().strip()
@@ -283,7 +320,7 @@ class LoginWindow:
             messagebox.showinfo("Success", "Password reset successfully")
             win.destroy()
 
-        ttk.Button(win, text="Reset Password", command=reset, style="Login.TButton").pack(pady=10)
+        ttk.Button(win, text="Reset Password", command=reset, style="Login.TButton" if not TB_AVAILABLE else "primary.TButton").pack(ipady=3)
 
 class ExpenseApp:
     def __init__(self, root):
@@ -292,117 +329,143 @@ class ExpenseApp:
 
         # fonts
         try:
-            self.base_font = tkfont.nametofont("TkDefaultFont")  # Use default Tk font if available
+            self.base_font = tkfont.nametofont("TkDefaultFont")
         except Exception:
-            self.base_font = tkfont.Font(family="Helvetica", size=10)  # Fallback to Helvetica
-        self.small_font = tkfont.Font(family=self.base_font.actual('family'), size=9)  # Small font
-        self.header_font = tkfont.Font(family=self.base_font.actual('family'), size=14, weight="bold")  # Header font
+            self.base_font = tkfont.Font(family="Segoe UI", size=10)
+        self.small_font = tkfont.Font(family=self.base_font.actual('family'), size=9)
+        self.header_font = tkfont.Font(family=self.base_font.actual('family'), size=18, weight="bold")
+        self.subtitle_font = tkfont.Font(family=self.base_font.actual('family'), size=10)
 
-        #add seperator lines
-        try:
-            gs = ttk.Style()  # Create ttk style object
-            gs.configure("Treeview.Item", borderwidth=1, relief="solid", bordercolor="#d3d3d3")  # Add border to Treeview items
-        except Exception:
-            pass  # Ignore if not supported
-
-        # UI base styling — if ttkbootstrap not available, apply a colorful fallback
+        # UI base styling
         if not TB_AVAILABLE:
             try:
-                s = ttk.Style()  # Create ttk style object
-                s.theme_use('clam')  # Use 'clam' theme as base
-                # colorful fallback style tweaks
-                s.configure("TFrame", background="#f2fbff")  # Set frame background
-                s.configure("TLabel", background="#f2fbff", foreground="#0b2545")  # Label colors
-                s.configure("TLabelframe", background="#e8f8ff", foreground="#0b2545")  # Labelframe colors
-                s.configure("TLabelframe.Label", background="#e8f8ff", foreground="#0b2545", font=('Helvetica', 10, 'bold'))  # Labelframe label
-                s.configure("TButton", foreground="#ffffff", background="#ff6b6b", padding=6)  # Button colors
-                s.map("TButton", background=[("active", "#ff4c4c")])  # Button active color
-                s.configure("Treeview", fieldbackground="#ffffff", background="#ffffff", foreground="#1b1b1b")  # Treeview colors
+                s = ttk.Style()
+                s.theme_use('clam')
+                s.configure("App.TFrame", background="#f8fafc")
+                s.configure("App.TLabel", background="#f8fafc", foreground="#0f172a")
+                s.configure("Header.TLabel", background="#f8fafc", foreground="#0f172a", font=self.header_font)
+                s.configure("TLabelframe", background="#ffffff", foreground="#0f172a")
+                s.configure("TLabelframe.Label", background="#ffffff", foreground="#0ea5e9", font=('Segoe UI', 11, 'bold'))
+                s.configure("App.TButton", foreground="#ffffff", background="#0ea5e9", padding=6, font=('Segoe UI', 10, 'bold'))
+                s.map("App.TButton", background=[("active", "#0284c7")])
+                s.configure("Danger.TButton", foreground="#ffffff", background="#ef4444", padding=6, font=('Segoe UI', 10, 'bold'))
+                s.map("Danger.TButton", background=[("active", "#dc2626")])
+                s.configure("Treeview", fieldbackground="#ffffff", background="#ffffff", foreground="#1e293b", rowheight=25)
+                s.configure("Treeview.Heading", font=('Segoe UI', 10, 'bold'), background="#f1f5f9", foreground="#0f172a")
             except Exception:
-                pass  # Ignore styling errors
+                pass
 
         # build UI and populate
-        self.create_widgets()  # Build all widgets and UI
-        self.populate_table()  # Load and display expense records
+        self.create_widgets()
+        self.populate_table()
 
     def create_widgets(self):
-        frame = ttk.Frame(self.root, padding=8)  # Main outer frame
+        style_frame = "App.TFrame" if not TB_AVAILABLE else ""
+        style_label = "App.TLabel" if not TB_AVAILABLE else ""
+        
+        frame = ttk.Frame(self.root, padding=20, style=style_frame)
+        frame.grid(row=0, column=0, sticky="nsew")
+        self.root.grid_rowconfigure(0, weight=1)
+        self.root.grid_columnconfigure(0, weight=1)
+        frame.grid_rowconfigure(4, weight=1)
+        frame.grid_columnconfigure(0, weight=1)
 
-        frame.grid(row=0, column=0, sticky="nsew")  # Place frame
-        self.root.grid_rowconfigure(0, weight=1)  # Allow vertical expansion
-        self.root.grid_columnconfigure(0, weight=1)  # Allow horizontal expansion
-        frame.grid_rowconfigure(4, weight=1)  # Table grows with window
-        frame.grid_columnconfigure(0, weight=1)  # Table expands
+        # Header area
+        header_frame = ttk.Frame(frame, padding=(0, 0, 0, 10), style=style_frame)
+        header_frame.grid(row=0, column=0, sticky="ew")
+        header_frame.columnconfigure(0, weight=1)
+        
+        title_frame = ttk.Frame(header_frame, style=style_frame)
+        title_frame.grid(row=0, column=0, sticky="w")
+        
+        ttk.Label(title_frame, text="Smart Expense Tracker", font=self.header_font, style=style_label if not TB_AVAILABLE else "primary.TLabel").pack(anchor="w")
+        ttk.Label(title_frame, text="Manage your finances seamlessly", font=self.subtitle_font, style=style_label if not TB_AVAILABLE else "secondary.TLabel").pack(anchor="w")
+        
+        summary_frame = ttk.Frame(header_frame, style=style_frame)
+        summary_frame.grid(row=0, column=1, sticky="e", padx=(0, 30))
+        
+        ttk.Label(summary_frame, text="Current Month:", font=self.subtitle_font, style=style_label if not TB_AVAILABLE else "secondary.TLabel").pack(anchor="e")
+        self.month_total_label = ttk.Label(summary_frame, text="₹0.00", font=self.header_font, style=style_label if not TB_AVAILABLE else "primary.TLabel")
+        self.month_total_label.pack(anchor="e")
 
-        header = ttk.Frame(frame, padding=(4, 8))  # Header frame
-        header.grid(row=0, column=0, sticky="ew")  # Stretch horizontally
-        ttk.Label(header, text="Smart Expense Tracker", font=self.header_font).pack(anchor="w")  # App title
-        ttk.Separator(frame, orient="horizontal").grid(row=1, column=0, sticky="ew", pady=(4, 8))  # Divider
+        ttk.Button(header_frame, text="Logout", command=self.logout, style="Danger.TButton" if not TB_AVAILABLE else "danger.outline.TButton").grid(row=0, column=2, sticky="e")
 
-        toolbar = ttk.Frame(frame, padding=(0, 6))  # Search bar frame
-        toolbar.grid(row=2, column=0, sticky="ew")  # Stretch horizontally
-        self.search_var = tk.StringVar()  # Search input variable
-        ttk.Entry(toolbar, textvariable=self.search_var, width=30).pack(side="left", padx=(0, 6))  # Search box
-        ttk.Button(toolbar, text="Search", command=self.filter_table).pack(side="left")  # Search button
-        ttk.Button(toolbar, text="Clear", command=lambda: [self.search_var.set(''), self.populate_table()]).pack(side="left", padx=(6, 0))  # Clear search
-        ttk.Button(toolbar, text="Refresh", command=self.populate_table).pack(side="left", padx=(6, 0))  # Refresh table
-        ttk.Button(toolbar, text="Logout", command=self.logout).pack(side="right")
+        ttk.Separator(frame, orient="horizontal").grid(row=1, column=0, sticky="ew", pady=(0, 15))
 
-        input_frame = ttk.LabelFrame(frame, text="Add Expense", padding=8)
-        input_frame.grid(row=3, column=0, sticky="ew")
+        # Toolbar
+        toolbar = ttk.Frame(frame, style=style_frame)
+        toolbar.grid(row=2, column=0, sticky="ew", pady=(0, 15))
+        
+        self.search_var = tk.StringVar()
+        search_entry = ttk.Entry(toolbar, textvariable=self.search_var, width=35, font=("Segoe UI", 10))
+        search_entry.pack(side="left", padx=(0, 10), ipady=3)
+        ttk.Button(toolbar, text="Search", command=self.filter_table, style="App.TButton" if not TB_AVAILABLE else "info.TButton").pack(side="left", padx=(0, 5))
+        ttk.Button(toolbar, text="Clear", command=lambda: [self.search_var.set(''), self.populate_table()], style="App.TButton" if not TB_AVAILABLE else "secondary.TButton").pack(side="left", padx=(0, 15))
+        ttk.Button(toolbar, text="Refresh", command=self.populate_table, style="App.TButton" if not TB_AVAILABLE else "success.TButton").pack(side="left")
 
-        ttk.Label(input_frame, text="Date (YYYY-MM-DD):").grid(row=0, column=0, sticky="w")
+        # Input Frame
+        input_frame = ttk.LabelFrame(frame, text="Add New Expense", padding=15)
+        input_frame.grid(row=3, column=0, sticky="ew", pady=(0, 15))
+
+        ttk.Label(input_frame, text="Date (YYYY-MM-DD):", font=("Segoe UI", 10)).grid(row=0, column=0, sticky="w", pady=(0, 5))
         self.date_var = tk.StringVar(value=datetime.date.today().isoformat())
-        ttk.Entry(input_frame, textvariable=self.date_var, width=15).grid(row=0, column=1, sticky="w")
+        ttk.Entry(input_frame, textvariable=self.date_var, width=18, font=("Segoe UI", 10)).grid(row=0, column=1, sticky="w", padx=(10, 20), pady=(0, 5))
 
-        ttk.Label(input_frame, text="Category:").grid(row=0, column=2, sticky="w", padx=(10, 0))
+        ttk.Label(input_frame, text="Category:", font=("Segoe UI", 10)).grid(row=0, column=2, sticky="w", pady=(0, 5))
         self.cat_var = tk.StringVar(value="Misc")
-        ttk.Entry(input_frame, textvariable=self.cat_var, width=15).grid(row=0, column=3, sticky="w")
+        ttk.Entry(input_frame, textvariable=self.cat_var, width=18, font=("Segoe UI", 10)).grid(row=0, column=3, sticky="w", padx=(10, 20), pady=(0, 5))
 
-        ttk.Label(input_frame, text="Amount:").grid(row=1, column=0, sticky="w", pady=(6, 0))
+        ttk.Label(input_frame, text="Amount:", font=("Segoe UI", 10)).grid(row=1, column=0, sticky="w", pady=(10, 0))
         self.amount_var = tk.StringVar()
-        ttk.Entry(input_frame, textvariable=self.amount_var, width=15).grid(row=1, column=1, sticky="w", pady=(6, 0))
+        ttk.Entry(input_frame, textvariable=self.amount_var, width=18, font=("Segoe UI", 10)).grid(row=1, column=1, sticky="w", padx=(10, 20), pady=(10, 0))
 
-        ttk.Label(input_frame, text="Description:").grid(row=1, column=2, sticky="w", padx=(10, 0), pady=(6, 0))
+        ttk.Label(input_frame, text="Description:", font=("Segoe UI", 10)).grid(row=1, column=2, sticky="w", pady=(10, 0))
         self.desc_var = tk.StringVar()
-        ttk.Entry(input_frame, textvariable=self.desc_var, width=30).grid(row=1, column=3, sticky="w", pady=(6, 0))
+        ttk.Entry(input_frame, textvariable=self.desc_var, width=40, font=("Segoe UI", 10)).grid(row=1, column=3, sticky="w", padx=(10, 20), pady=(10, 0))
 
-        ttk.Button(input_frame, text="Add Expense", command=self.add_expense).grid(row=2, column=0, pady=(8, 0))
-        ttk.Button(input_frame, text="Clear Fields", command=self.clear_fields).grid(row=2, column=1, pady=(8, 0))
+        action_frame = ttk.Frame(input_frame)
+        action_frame.grid(row=2, column=0, columnspan=4, pady=(20, 0), sticky="w")
+        ttk.Button(action_frame, text="Add Expense", command=self.add_expense, style="App.TButton" if not TB_AVAILABLE else "primary.TButton").pack(side="left", padx=(0, 10))
+        ttk.Button(action_frame, text="Clear Fields", command=self.clear_fields, style="App.TButton" if not TB_AVAILABLE else "secondary.TButton").pack(side="left")
 
-        table_frame = ttk.LabelFrame(frame, text="Expenses", padding=8)
-        table_frame.grid(row=4, column=0, sticky="nsew", pady=(8, 0))
+        # Table Frame
+        table_frame = ttk.LabelFrame(frame, text="Expense Records", padding=2)
+        table_frame.grid(row=4, column=0, sticky="nsew", pady=(0, 15))
         table_frame.grid_rowconfigure(0, weight=1)
         table_frame.grid_columnconfigure(0, weight=1)
 
-        self.tree = ttk.Treeview(table_frame, columns=FIELDNAMES, show="headings", height=10)
+        self.tree = ttk.Treeview(table_frame, columns=FIELDNAMES, show="headings", height=12)
         self.tree.grid(row=0, column=0, sticky="nsew")
 
         for col in FIELDNAMES:
             self.tree.heading(col, text=col.capitalize())
             if col == "id":
-                self.tree.column(col, width=40, anchor="center")
+                self.tree.column(col, width=50, anchor="center")
             elif col == "date":
-                self.tree.column(col, width=90, anchor="center")
+                self.tree.column(col, width=100, anchor="center")
             elif col == "amount":
-                self.tree.column(col, width=80, anchor="e")
-            else:
+                self.tree.column(col, width=100, anchor="e")
+            elif col == "category":
                 self.tree.column(col, width=150, anchor="w")
+            else:
+                self.tree.column(col, width=350, anchor="w")
 
         scrollbar = ttk.Scrollbar(table_frame, orient="vertical", command=self.tree.yview)
         scrollbar.grid(row=0, column=1, sticky="ns")
         self.tree.configure(yscrollcommand=scrollbar.set)
 
-        self.tree.tag_configure('oddrow', background='#f8f8ff')
+        self.tree.tag_configure('oddrow', background='#f8fafc')
         self.tree.tag_configure('evenrow', background='#ffffff')
 
-        btn_frame = ttk.Frame(frame)
-        btn_frame.grid(row=5, column=0, sticky="ew", pady=(8, 0))
-        ttk.Button(btn_frame, text="Delete Selected", command=self.delete_selected).grid(row=0, column=0)
-        ttk.Button(btn_frame, text="Monthly Summary (Plot)", command=self.plot_monthly).grid(row=0, column=1, padx=6)
-        ttk.Button(btn_frame, text="Category Pie Chart", command=self.plot_category).grid(row=0, column=2, padx=6)
-        ttk.Button(btn_frame, text="Export CSV As...", command=self.export_csv).grid(row=0, column=3, padx=6)
-        ttk.Button(btn_frame, text="Import CSV...", command=self.import_csv).grid(row=0, column=4, padx=6)
+        # Action Buttons Bottom
+        btn_frame = ttk.Frame(frame, style=style_frame)
+        btn_frame.grid(row=5, column=0, sticky="ew")
+        ttk.Button(btn_frame, text="Delete Selected", command=self.delete_selected, style="Danger.TButton" if not TB_AVAILABLE else "danger.TButton").pack(side="left", padx=(0, 10))
+        ttk.Button(btn_frame, text="Monthly Summary (Plot)", command=self.plot_monthly, style="App.TButton" if not TB_AVAILABLE else "info.TButton").pack(side="left", padx=(0, 10))
+        ttk.Button(btn_frame, text="Category Pie Chart", command=self.plot_category, style="App.TButton" if not TB_AVAILABLE else "info.TButton").pack(side="left", padx=(0, 10))
+        
+        ttk.Button(btn_frame, text="Import CSV...", command=self.import_csv, style="App.TButton" if not TB_AVAILABLE else "secondary.TButton").pack(side="right")
+        ttk.Button(btn_frame, text="Export CSV...", command=self.export_csv, style="App.TButton" if not TB_AVAILABLE else "secondary.TButton").pack(side="right", padx=(0, 10))
 
         self.status_var = tk.StringVar(value="Ready")
         status = ttk.Label(self.root, textvariable=self.status_var, relief="sunken", anchor="w", padding=4)
@@ -488,6 +551,15 @@ class ExpenseApp:
             self.tree.insert("", "end", values=(r["id"], r["date"], r["category"], f'{float(r["amount"]):.2f}', r["description"]), tags=(tag,))
             toggle += 1
         self.status_var.set(f"{len(rows)} records")  # Update status bar with number of records
+        self.update_summary()
+
+    def update_summary(self):
+        summary = get_monthly_summary()
+        now = datetime.datetime.now()
+        current_month_key = f"{now.year}-{now.month:02d}"
+        total = summary.get(current_month_key, 0.0)
+        if hasattr(self, 'month_total_label'):
+            self.month_total_label.configure(text=f"₹{total:,.2f}")
 
     def delete_selected(self):
         sel = self.tree.selection()  # Get selected row(s)
